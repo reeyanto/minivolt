@@ -6,7 +6,7 @@ use MiniMvc\Cores\Model;
 
 class Field extends Model {
     public static function forCollection(int $collectionId): array {
-        return self::query()->where('collection_id', '=', $collectionId)
+        return self::where('collection_id', '=', $collectionId)
             ->orderBy('sort_order')->get();
     }
 

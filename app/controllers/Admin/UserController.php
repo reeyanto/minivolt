@@ -10,7 +10,7 @@ use MiniMvc\Cores\Database;
 
 class UserController extends Controller {
     public function index() {
-        $users = User::query()->orderBy('id')->get();
+        $users = User::orderBy('id')->get();
         foreach ($users as &$u) {
             $role = Role::find($u['role_id']);
             $u['role_name'] = $role['name'] ?? '-';

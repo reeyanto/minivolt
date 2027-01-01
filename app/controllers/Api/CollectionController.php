@@ -36,13 +36,13 @@ class CollectionController extends Controller {
     }
 
     public function index(Request $request, $slug) {
-        $collection = Collection::query()->where('slug', '=', $slug)->first();
+        $collection = Collection::where('slug', '=', $slug)->first();
         if (!$collection) $this->json(['error' => "Collection '$slug' not found."], 404);
 
         $fields = Field::forCollection((int) $collection['id']);
         $fieldNames = array_column($fields, 'name');
 
-        $query = Entry::query()->where('collection_id', '=', $collection['id']);
+        $query = Entry::where('collection_id', '=', $collection['id']);
 
         // Only published entries (unless ?published=0 — API key still required).
         $published = $request->input('published', '1');
@@ -100,7 +100,7 @@ class CollectionController extends Controller {
     }
 
     public function store(Request $request, $slug) {
-        $collection = Collection::query()->where('slug', '=', $slug)->first();
+        $collection = Collection::where('slug', '=', $slug)->first();
         if (!$collection) $this->json(['error' => "Collection '$slug' not found."], 404);
 
         $this->collectionSlug = $collection['slug'];
@@ -190,9 +190,8 @@ class CollectionController extends Controller {
             if ($targetId === null || $targetId === '') return null;
             $key = $slug . ':' . $targetId;
             if (!array_key_exists($key, $cache)) {
-                $collection = Collection::query()->where('slug', '=', $slug)->first();
-                $target = $collection ? Entry::query()
-                    ->where('collection_id', '=', $collection['id'])
+                $collection = Collection::where('slug', '=', $slug)->first();
+                $target = $collection ? Entry::where('collection_id', '=', $collection['id'])
                     ->where('id', '=', $targetId)
                     ->first() : null;
                 if (!$target) { $cache[$key] = null; }
@@ -226,10 +225,9 @@ class CollectionController extends Controller {
     }
 
     private function findEntry($slug, $id): ?array {
-        $collection = Collection::query()->where('slug', '=', $slug)->first();
+        $collection = Collection::where('slug', '=', $slug)->first();
         if (!$collection) return null;
-        return Entry::query()
-            ->where('collection_id', '=', $collection['id'])
+        return Entry::where('collection_id', '=', $collection['id'])
             ->where('id', '=', $id)
             ->first();
     }
@@ -323,9 +321,8 @@ class CollectionController extends Controller {
                     break;
                 case 'collection':
                     $targetSlug = $options[0] ?? '';
-                    $target = $targetSlug !== '' ? Collection::query()->where('slug', '=', $targetSlug)->first() : null;
-                    $exists = $target && Entry::query()
-                        ->where('collection_id', '=', $target['id'])
+                    $target = $targetSlug !== '' ? Collection::where('slug', '=', $targetSlug)->first() : null;
+                    $exists = $target && Entry::where('collection_id', '=', $target['id'])
                         ->where('id', '=', $value)
                         ->first();
                     if (!$exists) {

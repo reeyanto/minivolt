@@ -43,6 +43,6 @@ class Role extends Model {
 
     /** Role berdasarkan slug (mis. 'admin'). */
     public static function bySlug(string $slug): ?array {
-        return self::query()->where('slug', '=', $slug)->first();
+        return self::where('slug', '=', $slug)->first();
     }
 }

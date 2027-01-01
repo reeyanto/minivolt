@@ -6,7 +6,7 @@ use MiniMvc\Cores\Model;
 
 class User extends Model {
     public static function findByEmail(string $email): ?array {
-        return self::query()->where('email', '=', $email)->first();
+        return self::where('email', '=', $email)->first();
     }
 
     public static function roleOf(int $userId): ?array {
@@ -28,7 +28,7 @@ class User extends Model {
 
     /** Collection yang boleh diakses user (untuk menu sidebar). */
     public static function accessibleCollectionsFor(int $userId): array {
-        $all = Collection::query()->orderBy('name')->get();
+        $all = Collection::orderBy('name')->get();
         return array_values(array_filter(
             $all,
             fn ($c) => self::canAccessCollection($userId, (int) $c['id'])

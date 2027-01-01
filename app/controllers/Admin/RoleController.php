@@ -9,9 +9,9 @@ use MiniMvc\Cores\Request;
 
 class RoleController extends Controller {
     public function index() {
-        $roles = Role::query()->orderBy('id')->get();
+        $roles = Role::orderBy('id')->get();
         foreach ($roles as &$role) {
-            $role['users_count'] = count(\App\Models\User::query()->where('role_id', '=', $role['id'])->select('id')->get());
+            $role['users_count'] = \App\Models\User::where('role_id', '=', $role['id'])->count();
             $role['collections_count'] = count(Role::collectionIdsFor((int) $role['id']));
         }
         unset($role);
@@ -24,7 +24,7 @@ class RoleController extends Controller {
     public function create() {
         $this->view('admin/roles/form', [
             'editRole' => null,
-            'collections' => Collection::query()->orderBy('name')->get(),
+            'collections' => Collection::orderBy('name')->get(),
             'assignedIds' => [],
             'errors' => $this->getFlash('errors', []),
             'old' => $this->getFlash('old', []),
@@ -64,7 +64,7 @@ class RoleController extends Controller {
 
         $this->view('admin/roles/form', [
             'editRole' => $editRole,
-            'collections' => Collection::query()->orderBy('name')->get(),
+            'collections' => Collection::orderBy('name')->get(),
             'assignedIds' => Role::collectionIdsFor((int) $editRole['id']),
             'errors' => $this->getFlash('errors', []),
             'old' => $this->getFlash('old', []),
@@ -96,7 +96,7 @@ class RoleController extends Controller {
     public function destroy($id) {
         $editRole = Role::find($id);
         if ($editRole && (int) ($editRole['is_admin'] ?? 0) !== 1) {
-            $inUse = count(\App\Models\User::query()->where('role_id', '=', $id)->select('id')->get());
+            $inUse = \App\Models\User::where('role_id', '=', $id)->count();
             if ($inUse === 0) {
                 Role::destroy($id);
             }

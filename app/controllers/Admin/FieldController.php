@@ -62,7 +62,7 @@ class FieldController extends Controller {
             if ($type === 'collection') {
                 if (count($options) !== 1) {
                     $errors[] = "Requires exactly 1 target collection slug.";
-                } elseif (!Collection::query()->where('slug', '=', $options[0])->first()) {
+                } elseif (!Collection::where('slug', '=', $options[0])->first()) {
                     $errors[] = "Target collection '{$options[0]}' does not exist.";
                 }
             }
@@ -82,7 +82,7 @@ class FieldController extends Controller {
 
         if ($fieldErrors) $this->json(['field_errors' => $fieldErrors], 422);
 
-        Field::query()->where('collection_id', '=', $collectionId)->delete();
+        Field::where('collection_id', '=', $collectionId)->delete();
         foreach ($clean as $row) {
             Field::create(['collection_id' => (int) $collectionId] + $row);
         }

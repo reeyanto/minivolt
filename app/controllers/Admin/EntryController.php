@@ -23,11 +23,10 @@ class EntryController extends Controller {
         foreach ($fields as $field) {
             if ($field['type'] !== 'collection') continue;
             $targetSlug = (Field::decodeOptions($field['options']))[0] ?? '';
-            $target = $targetSlug !== '' ? Collection::query()->where('slug', '=', $targetSlug)->first() : null;
+            $target = $targetSlug !== '' ? Collection::where('slug', '=', $targetSlug)->first() : null;
             $opts = [];
             if ($target) {
-                $entries = Entry::query()
-                    ->where('collection_id', '=', $target['id'])
+                $entries = Entry::where('collection_id', '=', $target['id'])
                     ->where('published', '=', 1)
                     ->orderBy('id')
                     ->get();
@@ -75,7 +74,7 @@ class EntryController extends Controller {
         $perPage = max(1, min(100, (int) $request->input('per_page', 10)));
         $page = max(1, (int) $request->input('page', 1));
 
-        $query = Entry::query()->where('collection_id', '=', (int) $collectionId);
+        $query = Entry::where('collection_id', '=', (int) $collectionId);
 
         // Pencarian: cocokkan id atau salah satu field data (LIKE, case-insensitive
         // via LOWER() — kolom hasil JSON_EXTRACT memakai collation case-sensitive)
@@ -163,8 +162,7 @@ class EntryController extends Controller {
         if (!$collection) $this->redirect('/admin/collections');
         $this->collectionSlug = $collection['slug'];
 
-        $entry = Entry::query()
-            ->where('collection_id', '=', $collectionId)
+        $entry = Entry::where('collection_id', '=', $collectionId)
             ->where('id', '=', $entryId)
             ->first();
         if (!$entry) $this->redirect('/admin/collections/' . $collectionId . '/entries');
@@ -181,8 +179,7 @@ class EntryController extends Controller {
 
     public function update(Request $request, $collectionId, $entryId) {
         $this->requireAccess($collectionId);
-        $entry = Entry::query()
-            ->where('collection_id', '=', $collectionId)
+        $entry = Entry::where('collection_id', '=', $collectionId)
             ->where('id', '=', $entryId)
             ->first();
         if (!$entry) $this->redirect('/admin/collections/' . $collectionId . '/entries');
@@ -209,8 +206,7 @@ class EntryController extends Controller {
 
     public function destroy($collectionId, $entryId) {
         $this->requireAccess($collectionId);
-        $entry = Entry::query()
-            ->where('collection_id', '=', $collectionId)
+        $entry = Entry::where('collection_id', '=', $collectionId)
             ->where('id', '=', $entryId)
             ->first();
         if ($entry) {
@@ -287,10 +283,9 @@ class EntryController extends Controller {
             // Relasi collection: nilai = id entry dari collection target.
             if ($field['type'] === 'collection') {
                 $targetSlug = $options[0] ?? '';
-                $target = $targetSlug !== '' ? Collection::query()->where('slug', '=', $targetSlug)->first() : null;
+                $target = $targetSlug !== '' ? Collection::where('slug', '=', $targetSlug)->first() : null;
                 if ($value !== '') {
-                    $exists = $target && Entry::query()
-                        ->where('collection_id', '=', $target['id'])
+                    $exists = $target && Entry::where('collection_id', '=', $target['id'])
                         ->where('id', '=', $value)
                         ->first();
                     if (!$exists) {

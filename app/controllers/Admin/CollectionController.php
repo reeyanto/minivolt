@@ -19,7 +19,7 @@ class CollectionController extends Controller {
             : \App\Models\User::accessibleCollectionsFor((int) $userId);
         foreach ($collections as &$c) {
             $c['fields_count'] = count(Field::forCollection((int) $c['id']));
-            $c['entries_count'] = count(Entry::query()->where('collection_id', '=', $c['id'])->select('id')->get());
+            $c['entries_count'] = Entry::where('collection_id', '=', $c['id'])->count();
         }
         unset($c);
 
@@ -54,7 +54,7 @@ class CollectionController extends Controller {
         }
         $data = $this->validated($request);
         Collection::create($data);
-        $collection = Collection::query()->where('slug', '=', $data['slug'])->first();
+        $collection = Collection::where('slug', '=', $data['slug'])->first();
 
         $request->flash('success', 'Collection created.');
         $this->redirect('/admin/collections/' . $collection['id'] . '/edit');
@@ -105,8 +105,8 @@ class CollectionController extends Controller {
             echo '403 — Only administrators can access this area.';
             exit;
         }
-        Entry::query()->where('collection_id', '=', $id)->delete();
-        Field::query()->where('collection_id', '=', $id)->delete();
+        Entry::where('collection_id', '=', $id)->delete();
+        Field::where('collection_id', '=', $id)->delete();
         $this->flash('success', 'Collection deleted.');
         Collection::destroy($id);
         $this->redirect('/admin/collections');
@@ -126,7 +126,7 @@ class CollectionController extends Controller {
         if ($name === '') $errors['name'][] = 'Collection name is required.';
         if ($slug === '') $errors['slug'][] = 'Slug is required.';
 
-        $existing = Collection::query()->where('slug', '=', $slug)->first();
+        $existing = Collection::where('slug', '=', $slug)->first();
         if ($existing && (int) $existing['id'] !== $ignoreId) {
             $errors['slug'][] = "Slug '$slug' is already taken by another collection.";
         }
