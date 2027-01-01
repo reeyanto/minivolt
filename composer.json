@@ -14,7 +14,8 @@
             "App\\Controllers\\": "app/controllers/",
             "App\\Models\\": "app/model/",
             "App\\Requests\\": "app/requests/",
-            "App\\Middleware\\": "app/middlewares/"
+            "App\\Middleware\\": "app/middlewares/",
+            "App\\Support\\": "app/support/"
         }
     },
     "require": {

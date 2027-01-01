@@ -1,4 +1,14 @@
-<?php $minimvcVersion = json_decode(file_get_contents(__DIR__ . '/../../../composer.json'), true)['version'] ?? ''; ?>
+<?php
+// Versi MiniMVC dari package ter-install (composer.lock), bukan dari composer.json proyek.
+$minimvcVersion = '';
+if (class_exists(\Composer\InstalledVersions::class)) {
+    try {
+        $minimvcVersion = ltrim((string) \Composer\InstalledVersions::getPrettyVersion('reeyanto/minimvc'), 'v');
+    } catch (\Throwable $e) {
+        $minimvcVersion = '';
+    }
+}
+?>
 <?php
 $toasts = [];
 if (!empty($_SESSION['_flash']['success'])) { $toasts[] = ['type' => 'success', 'msg' => $_SESSION['_flash']['success']]; unset($_SESSION['_flash']['success']); }

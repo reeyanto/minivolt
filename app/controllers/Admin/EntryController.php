@@ -196,7 +196,16 @@ class EntryController extends Controller {
             ->first();
         if (!$entry) $this->redirect('/admin/collections/' . $collectionId . '/entries');
 
-        [$data, $published] = $this->validatedEntry($request, Field::forCollection((int) $collectionId), '/admin/collections/' . $collectionId . '/entries/' . $entryId . '/edit');
+        // Slug collection wajib di-set juga saat update (folder upload berkas baru).
+        $collection = Collection::find($collectionId);
+        $this->collectionSlug = $collection['slug'] ?? '';
+
+        [$data, $published] = $this->validatedEntry(
+            $request,
+            Field::forCollection((int) $collectionId),
+            '/admin/collections/' . $collectionId . '/entries/' . $entryId . '/edit',
+            Entry::decodeData($entry['data'])
+        );
 
         Entry::updateRecord($entry['id'], [
             'data' => json_encode($data, JSON_UNESCAPED_UNICODE),
@@ -209,10 +218,15 @@ class EntryController extends Controller {
 
     public function destroy($collectionId, $entryId) {
         $this->requireAccess($collectionId);
-        Entry::query()
+        $entry = Entry::query()
             ->where('collection_id', '=', $collectionId)
             ->where('id', '=', $entryId)
-            ->delete();
+            ->first();
+        if ($entry) {
+            // Berkas unggahan milik entry ikut dihapus.
+            \App\Support\Uploads::deleteFor($entry, Field::forCollection((int) $collectionId));
+            Entry::destroy($entry['id']);
+        }
         $this->flash('success', 'Entry deleted.');
         $this->redirect('/admin/collections/' . $collectionId . '/entries');
     }
@@ -221,7 +235,7 @@ class EntryController extends Controller {
      * Validasi nilai entri mengikuti definisi field collection.
      * @return array{0: array, 1: int} [data, published]
      */
-    private function validatedEntry(Request $request, array $fields, ?string $backUrl = null): array {
+    private function validatedEntry(Request $request, array $fields, ?string $backUrl = null, array $existing = []): array {
         $errors = [];
         $data = [];
         $old = [];
@@ -260,10 +274,17 @@ class EntryController extends Controller {
                             $stored = uniqid('f_') . '.' . $ext;
                             move_uploaded_file($file['tmp_name'], $dir . '/' . $stored);
                             $value = '/uploads/' . $this->collectionSlug . '/' . $stored;
+                            // berkas lama dihapus bila diganti (hindari orphan)
+                            if (isset($existing[$name]) && $existing[$name] !== $value) {
+                                \App\Support\Uploads::deletePath($existing[$name]);
+                            }
                         }
                     }
                 } elseif ($value !== '') {
-                    // tidak ada unggahan baru: pertahankan path yang sudah ada (update)
+                    // path dikirim eksplisit — pertahankan
+                } elseif (isset($existing[$name]) && is_string($existing[$name]) && $existing[$name] !== '') {
+                    // tidak ada unggahan baru saat update → pertahankan berkas lama
+                    $value = $existing[$name];
                 } elseif ($field['required']) {
                     $errors[$name][] = "$label is required.";
                 }

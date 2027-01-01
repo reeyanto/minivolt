@@ -13,6 +13,9 @@ use MiniMvc\Cores\Request;
  * Every route under /api/v1 is protected by the ApiAuth middleware (X-API-KEY).
  */
 class CollectionController extends Controller {
+    /** Slug collection aktif — dipakai untuk folder upload via multipart API. */
+    private string $collectionSlug = '';
+
     public function collections() {
         $collections = [];
         foreach (Collection::all() as $c) {
@@ -100,6 +103,7 @@ class CollectionController extends Controller {
         $collection = Collection::query()->where('slug', '=', $slug)->first();
         if (!$collection) $this->json(['error' => "Collection '$slug' not found."], 404);
 
+        $this->collectionSlug = $collection['slug'];
         [$data, $published, $errors] = $this->validatedData($request, Field::forCollection((int) $collection['id']));
         if ($errors) $this->json(['errors' => $errors], 422);
 
@@ -118,6 +122,7 @@ class CollectionController extends Controller {
         if (!$entry) $this->json(['error' => 'Entry not found.'], 404);
 
         $fields = Field::forCollection((int) $entry['collection_id']);
+        $this->collectionSlug = $slug;
         [$data, $published, $errors] = $this->validatedData($request, $fields, true);
         if ($errors) $this->json(['errors' => $errors], 422);
 
@@ -133,6 +138,8 @@ class CollectionController extends Controller {
     public function destroy($slug, $id) {
         $entry = $this->findEntry($slug, $id);
         if (!$entry) $this->json(['error' => 'Entry not found.'], 404);
+        // Berkas unggahan milik entry ikut dihapus.
+        \App\Support\Uploads::deleteFor($entry, Field::forCollection((int) $entry['collection_id']));
         Entry::destroy($entry['id']);
         $this->json(['message' => 'Entry deleted.']);
     }
@@ -248,6 +255,32 @@ class CollectionController extends Controller {
             if ($field['type'] === 'checkbox') {
                 $data[$name] = !empty($raw) ? 1 : 0;
                 continue;
+            }
+
+            // Berkas via multipart/form-data (HTTP client seperti Postman):
+            // simpan ke public/uploads/{slug} seperti di admin form.
+            if ($field['type'] === 'fileupload') {
+                $file = $_FILES[$name] ?? null;
+                if ($file && ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+                    $allowed = $options ?: ['pdf', 'jpg', 'png', 'gif', 'webp', 'doc', 'docx', 'xls', 'xlsx', 'mp3', 'mp4', 'zip'];
+                    if ($file['error'] !== UPLOAD_ERR_OK) {
+                        $errors[$name][] = "Field {$name} ({$field['label']}) failed to upload.";
+                        continue;
+                    }
+                    $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+                    if (!in_array($ext, $allowed, true)) {
+                        $errors[$name][] = "Field {$name} ({$field['label']}) must be one of these types: " . implode(', ', $allowed) . ".";
+                        continue;
+                    }
+                    $dir = __DIR__ . '/../../../public/uploads/' . $this->collectionSlug;
+                    if (!is_dir($dir)) mkdir($dir, 0775, true);
+                    $stored = uniqid('f_') . '.' . $ext;
+                    move_uploaded_file($file['tmp_name'], $dir . '/' . $stored);
+                    $data[$name] = '/uploads/' . $this->collectionSlug . '/' . $stored;
+                    continue;
+                }
+                // Via JSON body: nilai string diterima apa adanya (path berkas yang
+                // dikelola sendiri) — folder hanya dibuat bila berkas benar-benar diunggah.
             }
 
             $value = is_scalar($raw) ? trim((string) $raw) : '';
