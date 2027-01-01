@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>MiniMVC — Framework MVC PHP Ringan</title>
+    <title>Minivolt — Headless CMS</title>
     <style>
         * { box-sizing: border-box; }
         html, body { height: 100%; }
@@ -150,8 +150,8 @@
             <path d="M8 19l24 13 24-13M32 32v26" stroke="url(#g)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
         </svg>
 
-        <h1>MiniMVC</h1>
-        <p class="tagline">Framework MVC PHP ringan yang dibangun dari nol — Router, ORM &amp; Query Builder, Migrations, dan CLI generator dalam paket kecil yang siap pakai.</p>
+        <h1>Minivolt</h1>
+        <p class="tagline">Headless CMS ringan yang dibangun di atas MiniMVC — desain collection lewat field builder drag &amp; drop, konten langsung tersedia sebagai REST API.</p>
 
         <div class="pills">
             <span class="pill"><span class="dot" style="background:#8b5cf6"></span>v<?= htmlspecialchars($version) ?></span>
@@ -160,10 +160,11 @@
         </div>
 
         <div class="actions">
-            <a class="btn btn-primary" href="https://github.com/reeyanto/minimvc#readme" target="_blank" rel="noopener noreferrer">Dokumentasi</a>
+            <a class="btn btn-primary" href="/admin/login">Sign in ke Admin</a>
+            <a class="btn btn-primary" href="https://github.com/reeyanto/minimvc#readme" target="_blank" rel="noopener noreferrer">Framework MiniMVC</a>
         </div>
 
-        <p class="hint">Mulai membangun dari <code>app/route.php</code></p>
+        <p class="hint">Konten via REST: <code>/api/v1/{collection}</code></p>
     </main>
 </body>
 </html>

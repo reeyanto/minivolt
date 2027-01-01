@@ -9,3 +9,6 @@ mini.log
 
 # Composer lock (skeleton project; commit bila diinginkan)
 composer.lock
+
+# Dev tools (smoke tests & probe)
+/scripts/

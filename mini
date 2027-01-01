@@ -210,8 +210,13 @@ function resolveTableName(string $name): string {
 }
 
 function runMigrations(string $baseDir, bool $fresh = false) {
-    require_once $baseDir . '/app/cores/Database.php';
-    require_once $baseDir . '/app/cores/Migration.php';
+    // Core bisa datang dari vendor (install via composer) atau app/cores (skeleton).
+    if (file_exists($baseDir . '/vendor/autoload.php')) {
+        require_once $baseDir . '/vendor/autoload.php';
+    } else {
+        require_once $baseDir . '/app/cores/Database.php';
+        require_once $baseDir . '/app/cores/Migration.php';
+    }
 
     try {
         $db = \MiniMvc\Cores\Database::getInstance();

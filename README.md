@@ -1,192 +1,129 @@
-# MiniMVC PHP Framework
+# Minivolt — Headless CMS
 
 <p align="center">
-  <img src="logo.svg" alt="MiniMVC Logo" width="200"/>
+  <img src="minivolt.svg" alt="Minivolt Logo" width="120"/>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.5.0-blue.svg" alt="Version 1.5.0"/>
+  <img src="https://img.shields.io/badge/version-1.0.0-blue.svg" alt="Version 1.0.0"/>
   <img src="https://img.shields.io/badge/license-MIT-green.svg" alt="License MIT"/>
 </p>
 
-**MiniMVC** adalah framework PHP ringan berarsitektur Model-View-Controller (MVC) buatan pengembang Indonesia yang dirancang cepat, elegan, dan siap digunakan melalui perintah `composer create-project`.
+**Minivolt** adalah headless CMS ringan yang dibangun di atas [MiniMVC](https://github.com/reeyanto/minimvc).
+Kelola konten lewat admin panel dengan *collection builder* drag & drop — tanpa menulis migrasi
+atau kode per resource — dan konsumsi konten langsung sebagai REST API JSON.
 
-## 📂 Struktur Folder Proyek
-```text
-minimvc/
-├── app/
-│   ├── controllers/     # Berisi file Controller
-│   ├── model/           # Berisi file Model ORM
-│   ├── migrations/      # Berisi file skema migrasi database
-│   ├── requests/        # Berisi file HTTP Form Request & Validasi
-│   ├── views/           # Berisi file tampilan View (HTML/PHP)
-│   ├── middlewares/     # Berisi file Middleware (Auth, dll)
-│   ├── cores/           # Kelas inti (Application, Router, DB, dll)
-│   ├── config/          # Konfigurasi aplikasi & database.php
-│   └── route.php        # Pengaturan routing aplikasi
-├── public/              # Document root (index.php)
-├── .env.example         # Template konfigurasi (copy menjadi .env)
-├── .env                 # Konfigurasi lokal (tidak ikut di-commit)
-├── mini                 # CLI generator & migration tool
-└── composer.json
+## Fitur
+
+- **Collection plug-and-play** — buat collection baru, drag & drop field-nya (text, textarea,
+  number, email, date, radio, dropdown, checkbox, **file upload**, **relation**), lalu simpan.
+  Tidak ada migrasi database per collection: field disimpan sebagai skema dinamis.
+- **Admin panel** — bahasa Inggris, Tailwind CSS, sidebar collapsible, toast notifikasi,
+  dialog konfirmasi kustom, tabel entri dengan sortir semua kolom, pencarian otomatis
+  (debounce), dan paginasi.
+- **Multi-role** — role Administrator, Editor, dan Viewer; akses per collection bisa
+  diatur per role (RBAC).
+- **Profile & keamanan** — ubah profil dan ganti password per user.
+- **REST API** — semua konten published tersedia di `/api/v1/{collection}` dengan
+  autentikasi header `X-API-KEY`.
+
+## Tipe field
+
+| Tipe | Keterangan |
+|------|------------|
+| `text`, `textarea`, `number`, `email`, `date` | field dasar |
+| `radio`, `select` | pilihan; options berupa daftar dipisah koma |
+| `checkbox` | boolean |
+| `fileupload` | unggah berkas; options = ekstensi yang diizinkan (mis. `pdf, jpg`); berkas tersimpan di `public/uploads/{collection}` |
+| `collection` | relasi ke collection lain; options = slug collection target; nilai = id entry target |
+
+## REST API
+
+| Method | Endpoint | Keterangan |
+|--------|----------|------------|
+| GET | `/api/v1` | daftar collection + skema field |
+| GET | `/api/v1/{slug}` | daftar entry published (`?page`, `?per_page`, `?sort`, `?dir`, `?{field}=value`, `?include=`) |
+| GET | `/api/v1/{slug}/{id}` | detail entry |
+| POST | `/api/v1/{slug}` | buat entry (body JSON = field collection) |
+| PUT / PATCH | `/api/v1/{slug}/{id}` | update sebagian (partial) |
+| DELETE | `/api/v1/{slug}/{id}` | hapus entry |
+
+Semua method non-GET memerlukan header `X-API-KEY`.
+
+### Format respons
+
+```json
+{
+  "data": [
+    {
+      "id": 1,
+      "published": 1,
+      "title": "Company Launches New Product Line for 2027",
+      "categories_id": 2,
+      "created_at": "...",
+      "updated_at": "..."
+    }
+  ],
+  "meta": {
+    "id": 1,
+    "collection": "news",
+    "total": 1,
+    "page": 1,
+    "per_page": 10,
+    "total_pages": 1
+  }
+}
 ```
 
----
+- Field relasi keluar sebagai `<field>_id` (id entry target).
+- Tambahkan `?include=<relation_field>` (bisa dipisah koma) untuk menyertakan
+  objek target di `<field>` — informatif tanpa memperberat respons default.
 
-## 🚀 Panduan Instalasi (Create Project)
+## Spesifikasi Teknis
 
-Anda dapat membuat proyek baru menggunakan **MiniMVC** langsung melalui Composer:
+| Komponen | Keterangan |
+|----------|------------|
+| PHP | >= 8.0 |
+| Framework | [MiniMVC](https://github.com/reeyanto/minimvc) `^1.5` — dipasang sebagai dependensi Composer (Router, Query Builder, Migrations, CLI) |
+| Database | MariaDB / MySQL (utf8mb4) |
+| Ikon | [Heroicons](https://heroicons.com) v2 via `roelmagdaleno/php-heroicons` `^1.1` |
+| Frontend | Tailwind CSS via CDN + SortableJS (drag & drop) — **tanpa build step** |
+| Autentikasi admin | Session (login di `/admin/login`) |
+| Autentikasi API | Header `X-API-KEY` |
+| Data per halaman | **10** (default, admin & API; bisa diubah via `?per_page`, maks 100) |
+| Server development | PHP built-in server (`php -S 0.0.0.0:8000 -t public`) |
+
+## Instalasi
 
 ```bash
-composer create-project reeyanto/minimvc nama-proyek
-cd nama-proyek
+composer create-project reeyanto/minivolt nama-project
+cd nama-project
 ```
 
-### 1. Konfigurasi Environment (`.env`)
-Salin template `.env.example` menjadi `.env`, lalu sesuaikan kredensial database MySQL/MariaDB Anda:
-```bash
-# Linux / macOS / Git Bash
-cp .env.example .env
 
-# Windows (PowerShell)
-copy .env.example .env
-```
-```env
-DB_HOST=localhost
-DB_PORT=3306
-DB_DATABASE=minimvc_db
-DB_USERNAME=root
-DB_PASSWORD=
-```
-> File `.env` berisi kredensial dan **tidak ikut di-commit** (sudah masuk `.gitignore`).
-
-### 2. Membuat Database
-Pastikan database yang ditunjuk `DB_DATABASE` sudah ada:
+### 1. Konfigurasi database
+File `.env` dibuat otomatis oleh installer. Sesuaikan kredensial MySQL/MariaDB,
+lalu pastikan database-nya sudah ada:
 ```sql
-CREATE DATABASE IF NOT EXISTS minimvc_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE IF NOT EXISTS minivolt_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
 
-### 3. Menjalankan Migrasi Database
-Gunakan CLI `php mini` untuk membuat dan menjalankan migrasi tabel:
+### 2. Migrasi & seed admin
 ```bash
-# Membuat file migrasi tabel users
-php mini make:migration CreateUsersTable
-
-# Menjalankan migrasi database
-php mini migrate
-
-# (Opsional) Reset dan migrasi ulang dari awal
-php mini migrate:fresh
+php mini migrate:fresh     # buat tabel + user admin awal dari .env
 ```
 
-### 4. Menjalankan Server Pengembangan
-Arahkan *document root* web server Anda ke folder `public/`, atau jalankan server bawaan PHP:
+### 3. Jalankan server
 ```bash
-php -S localhost:8000 -t public
-```
-Akses aplikasi di browser melalui `http://localhost:8000`.
-
----
-
-## 🛠️ CLI Generator Commands (`php mini`)
-
-MiniMVC menyediakan perintah CLI instan untuk mempercepat pengembangan:
-```bash
-php mini make:controller ProductController
-php mini make:controller ProductController --resource   # Kerangka CRUD lengkap, store/update sudah pakai Request
-php mini make:model Product
-php mini make:request ProductRequest
-php mini make:view products/index
-php mini make:middleware RoleMiddleware
-php mini make:migration CreateProductsTable
+php -S 0.0.0.0:8000 -t public
 ```
 
----
+Login admin: `http://localhost:8000/admin/login` (kredensial dari `.env`).
+Halaman `/` dan `/admin` otomatis mengarah ke login bila belum masuk.
 
-## 📖 Panduan Penggunaan & Contoh Kode
+## Teknologi
 
-### 1. Pengaturan Routing (`app/route.php`)
-```php
-use MiniMvc\Cores\Router;
-use App\Controllers\HomeController;
-
-Router::get('/', [HomeController::class, 'index']);
-Router::post('/items', [ItemController::class, 'store']);
-Router::put('/items/{id}', [ItemController::class, 'update']);
-Router::patch('/items/{id}', [ItemController::class, 'updatePartial']);
-Router::delete('/items/{id}', [ItemController::class, 'destroy']);
-```
-
-### 2. Request Validation (`app/requests/`)
-Buat Form Request dengan CLI generator, lalu definisikan rules di method `rules()`:
-```bash
-php mini make:request StoreUserRequest
-```
-```php
-namespace App\Requests;
-use MiniMvc\Cores\Request;
-
-class StoreUserRequest extends Request {
-    public function rules(): array {
-        return [
-            'name'  => 'required|min:3',
-            'email' => 'required|email'
-        ];
-    }
-}
-```
-> **Sejak v1.5.0**, `validate()` mendukung rule baru: `nullable`, `numeric`, `in:a,b,c`, `unique:table,column` (opsional `,exceptId`), `exists:table,column` — dengan pesan error berbahasa Inggris. Juga tersedia `Request::merge()` untuk override input programatik sebelum validasi.
-> **Sejak v1.4.0**, Router mendukung verbs REST penuh (`put`/`patch`/`delete`) dan `Controller::json()` mengirim respons JSON terformat rapi (pretty print + karakter non-ASCII & slash tanpa escape).
-> **Sejak v1.1.0**, Form Request otomatis divalidasi saat di-inject ke controller — cukup type-hint class-nya pada argumen method (lihat contoh CRUD di bawah). Bila validasi gagal, controller tidak dieksekusi. **Sejak v1.3.0** respons kegagalan bersifat kontekstual:
-> - Client JSON/AJAX (header `Accept: application/json` atau `X-Requested-With: XMLHttpRequest`) menerima **JSON 422** berisi `errors` — cocok untuk API/fetch.
-> - Submit form HTML biasa di-**redirect balik** ke halaman form (header `Referer`) dengan `errors` dan `old` (input lama) tersimpan di session flash.
->
-> Ambil data flash di controller:
-```php
-public function create(Request $request) {
-    $this->view('users/create', [
-        'errors' => $request->getFlash('errors', []), // sekali baca, otomatis terhapus
-        'old'    => $request->getFlash('old', []),
-    ]);
-}
-```
-> Alternatif tanpa Form Request: type-hint `Request` inti lalu panggil `$request->validate([...])` secara manual — perilaku kegagalannya sama.
-
-### 3. Operasi CRUD di Controller (`app/controllers/`)
-```php
-namespace App\Controllers;
-use MiniMvc\Cores\Controller;
-use App\Requests\StoreUserRequest;
-use App\Models\User;
-
-class UserController extends Controller {
-    public function index() {
-        $users = User::all();
-        $this->view('users/index', ['users' => $users]);
-    }
-
-    public function show(User $user) {
-        $this->view('users/show', ['user' => $user]);
-    }
-
-    public function store(StoreUserRequest $request) {
-        // Validasi sudah dijalankan otomatis oleh Router;
-        // bila gagal, controller tidak akan pernah dieksekusi.
-        User::create([
-            'name'  => $request->input('name'),
-            'email' => $request->input('email')
-        ]);
-        $this->redirect('/users');
-    }
-
-    public function destroy($id) {
-        User::destroy($id);
-        $this->redirect('/users');
-    }
-}
-```
-
----
-
-## 📝 Error Logging
-Setiap terjadi error atau *exception* pada aplikasi maupun CLI, sistem secara otomatis mencatatnya ke dalam file **`mini.log`** di root direktori proyek.
+- [MiniMVC](https://github.com/reeyanto/minimvc) — framework MVC PHP ringan (Router, Query Builder, Migrations, CLI)
+- Tailwind CSS via CDN + SortableJS (drag & drop field builder) — tanpa build step
+- [Heroicons](https://heroicons.com) via `roelmagdaleno/php-heroicons`
+- MariaDB / MySQL

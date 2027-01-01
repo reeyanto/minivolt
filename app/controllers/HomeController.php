@@ -4,14 +4,13 @@ namespace App\Controllers;
 use MiniMvc\Cores\Controller;
 
 class HomeController extends Controller {
+    /**
+     * / dan /admin: pengunjung yang belum login diarahkan ke halaman login,
+     * yang sudah login diarahkan ke daftar collection.
+     */
     public function index() {
-        $version = '1.0.0';
-        $composerPath = __DIR__ . '/../../composer.json';
-        if (file_exists($composerPath)) {
-            $composer = json_decode((string) file_get_contents($composerPath), true);
-            $version = $composer['version'] ?? $version;
-        }
-
-        $this->view('welcome', ['version' => $version]);
+        if (session_status() === PHP_SESSION_NONE) session_start();
+        header('Location: ' . (empty($_SESSION['hcms_admin']) ? '/admin/login' : '/admin/collections'));
+        exit;
     }
 }

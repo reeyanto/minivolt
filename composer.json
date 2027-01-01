@@ -1,7 +1,6 @@
 {
-    "name": "reeyanto/minimvc",
-    "version": "1.5.0",
-    "description": "A lightweight custom PHP MVC framework skeleton with ORM, Query Builder, Relations, and Migrations.",
+    "name": "reeyanto/minivolt",
+    "description": "Minivolt \u2014 a lightweight headless CMS built on MiniMVC: drag & drop collection builder with REST API.",
     "type": "project",
     "license": "MIT",
     "authors": [
@@ -12,7 +11,6 @@
     ],
     "autoload": {
         "psr-4": {
-            "MiniMvc\\Cores\\": "app/cores/",
             "App\\Controllers\\": "app/controllers/",
             "App\\Models\\": "app/model/",
             "App\\Requests\\": "app/requests/",
@@ -20,8 +18,24 @@
         }
     },
     "require": {
-        "php": ">=8.0"
+        "php": ">=8.0",
+        "reeyanto/minimvc": "^1.5.5",
+        "roelmagdaleno/php-heroicons": "^1.1"
     },
+    "repositories": [
+        {
+            "type": "vcs",
+            "url": "https://github.com/reeyanto/minimvc"
+        }
+    ],
     "minimum-stability": "stable",
-    "bin": ["mini"]
+    "scripts": {
+        "post-create-project-cmd": [
+            "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
+            "@php -r \"echo PHP_EOL . ' Minivolt installed! Configure .env (database) then run: php mini migrate:fresh' . PHP_EOL;\""
+        ]
+    },
+    "bin": [
+        "mini"
+    ]
 }
