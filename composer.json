@@ -20,7 +20,7 @@
     },
     "require": {
         "php": ">=8.0",
-        "reeyanto/minimvc": "^1.6.0",
+        "reeyanto/minimvc": "^1.7.0",
         "roelmagdaleno/php-heroicons": "^1.1"
     },
     "repositories": [
