@@ -68,10 +68,10 @@ class CollectionController extends Controller {
 
         $perPage = max(1, min(100, (int) $request->input('per_page', 10)));
         $page = max(1, (int) $request->input('page', 1));
-        $query->limit($perPage * $page);
-        $all = $query->get();
-        $total = count($all);
-        $slice = array_slice($all, ($page - 1) * $perPage, $perPage);
+        $total = $query->count();
+        $totalPages = max(1, (int) ceil($total / $perPage));
+        $page = min($page, $totalPages);
+        $slice = $query->limit($perPage)->offset(($page - 1) * $perPage)->get();
 
         $this->json([
             'data' => $this->presentEntries($slice, $fields, (string) $request->input('include', '')),

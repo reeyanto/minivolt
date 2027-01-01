@@ -75,20 +75,19 @@ class EntryController extends Controller {
         $perPage = max(1, min(100, (int) $request->input('per_page', 10)));
         $page = max(1, (int) $request->input('page', 1));
 
-        $where = 'collection_id = ?';
-        $params = [(int) $collectionId];
+        $query = Entry::query()->where('collection_id', '=', (int) $collectionId);
 
         // Pencarian: cocokkan id atau salah satu field data (LIKE, case-insensitive
         // via LOWER() — kolom hasil JSON_EXTRACT memakai collation case-sensitive)
         if ($q !== '') {
             $needle = '%' . mb_strtolower($q) . '%';
             $parts = ['LOWER(CAST(id AS CHAR)) LIKE ?'];
-            $params[] = $needle;
+            $bind = [$needle];
             foreach ($fields as $f) {
                 $parts[] = "LOWER(JSON_UNQUOTE(JSON_EXTRACT(data, '$.{$f['name']}'))) LIKE ?";
-                $params[] = $needle;
+                $bind[] = $needle;
             }
-            $where .= ' AND (' . implode(' OR ', $parts) . ')';
+            $query->whereRaw('(' . implode(' OR ', $parts) . ')', $bind);
         }
 
         // Sortir: whitelist kolom (id/published + nama field)
@@ -100,21 +99,13 @@ class EntryController extends Controller {
             ? $sort
             : "JSON_UNQUOTE(JSON_EXTRACT(data, '$.{$sort}'))";
 
-        $db = \MiniMvc\Cores\Database::getInstance();
-
-        $stmt = $db->prepare("SELECT COUNT(*) AS c FROM entries WHERE {$where}");
-        $stmt->execute($params);
-        $total = (int) $stmt->fetch()['c'];
+        $total = $query->count();
 
         $totalPages = max(1, (int) ceil($total / $perPage));
         $page = min($page, $totalPages);
-        $offset = ($page - 1) * $perPage;
-
-        $stmt = $db->prepare("SELECT * FROM entries WHERE {$where} ORDER BY {$orderCol} {$dir} LIMIT {$perPage} OFFSET {$offset}");
-        $stmt->execute($params);
 
         $entries = [];
-        foreach ($stmt->fetchAll() as $row) {
+        foreach ($query->orderBy($orderCol, $dir)->limit($perPage)->offset(($page - 1) * $perPage)->get() as $row) {
             $row['data_decoded'] = Entry::decodeData($row['data']);
             $entries[] = $row;
         }
