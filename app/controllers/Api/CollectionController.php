@@ -36,7 +36,7 @@ class CollectionController extends Controller {
     }
 
     public function index(Request $request, $slug) {
-        $collection = Collection::where('slug', '=', $slug)->first();
+        $collection = Collection::findBySlug($slug);
         if (!$collection) $this->json(['error' => "Collection '$slug' not found."], 404);
 
         $fields = Field::forCollection((int) $collection['id']);
@@ -100,7 +100,7 @@ class CollectionController extends Controller {
     }
 
     public function store(Request $request, $slug) {
-        $collection = Collection::where('slug', '=', $slug)->first();
+        $collection = Collection::findBySlug($slug);
         if (!$collection) $this->json(['error' => "Collection '$slug' not found."], 404);
 
         $this->collectionSlug = $collection['slug'];
@@ -190,7 +190,7 @@ class CollectionController extends Controller {
             if ($targetId === null || $targetId === '') return null;
             $key = $slug . ':' . $targetId;
             if (!array_key_exists($key, $cache)) {
-                $collection = Collection::where('slug', '=', $slug)->first();
+                $collection = Collection::findBySlug($slug);
                 $target = $collection ? Entry::where('collection_id', '=', $collection['id'])
                     ->where('id', '=', $targetId)
                     ->first() : null;
@@ -225,7 +225,7 @@ class CollectionController extends Controller {
     }
 
     private function findEntry($slug, $id): ?array {
-        $collection = Collection::where('slug', '=', $slug)->first();
+        $collection = Collection::findBySlug($slug);
         if (!$collection) return null;
         return Entry::where('collection_id', '=', $collection['id'])
             ->where('id', '=', $id)
@@ -257,29 +257,20 @@ class CollectionController extends Controller {
 
             // Berkas via multipart/form-data (HTTP client seperti Postman):
             // simpan ke public/uploads/{slug} seperti di admin form.
-            if ($field['type'] === 'fileupload') {
-                $file = $_FILES[$name] ?? null;
-                if ($file && ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
-                    $allowed = $options ?: ['pdf', 'jpg', 'png', 'gif', 'webp', 'doc', 'docx', 'xls', 'xlsx', 'mp3', 'mp4', 'zip'];
-                    if ($file['error'] !== UPLOAD_ERR_OK) {
-                        $errors[$name][] = "Field {$name} ({$field['label']}) failed to upload.";
-                        continue;
-                    }
-                    $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
-                    if (!in_array($ext, $allowed, true)) {
-                        $errors[$name][] = "Field {$name} ({$field['label']}) must be one of these types: " . implode(', ', $allowed) . ".";
-                        continue;
-                    }
-                    $dir = __DIR__ . '/../../../public/uploads/' . $this->collectionSlug;
-                    if (!is_dir($dir)) mkdir($dir, 0775, true);
-                    $stored = uniqid('f_') . '.' . $ext;
-                    move_uploaded_file($file['tmp_name'], $dir . '/' . $stored);
-                    $data[$name] = '/uploads/' . $this->collectionSlug . '/' . $stored;
+            if ($field['type'] === 'fileupload' && ($_FILES[$name]['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+                $allowed = $options ?: \App\Support\Uploads::defaultExtensions();
+                $result = \App\Support\Uploads::storeUpload($_FILES[$name] ?? null, $this->collectionSlug, $allowed);
+                if (!$result['ok']) {
+                    $errors[$name][] = $result['reason'] === 'upload'
+                        ? "Field {$name} ({$field['label']}) failed to upload."
+                        : "Field {$name} ({$field['label']}) must be one of these types: " . implode(', ', $allowed) . ".";
                     continue;
                 }
-                // Via JSON body: nilai string diterima apa adanya (path berkas yang
-                // dikelola sendiri) — folder hanya dibuat bila berkas benar-benar diunggah.
+                $data[$name] = $result['path'];
+                continue;
             }
+            // Via JSON body: nilai string diterima apa adanya (path berkas yang
+            // dikelola sendiri) — folder hanya dibuat bila berkas benar-benar diunggah.
 
             $value = is_scalar($raw) ? trim((string) $raw) : '';
 
@@ -321,7 +312,7 @@ class CollectionController extends Controller {
                     break;
                 case 'collection':
                     $targetSlug = $options[0] ?? '';
-                    $target = $targetSlug !== '' ? Collection::where('slug', '=', $targetSlug)->first() : null;
+                    $target = $targetSlug !== '' ? Collection::findBySlug($targetSlug) : null;
                     $exists = $target && Entry::where('collection_id', '=', $target['id'])
                         ->where('id', '=', $value)
                         ->first();
