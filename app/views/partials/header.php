@@ -37,6 +37,43 @@ $isCollectionArea = $currentPath === '/admin/collections'
     <!-- ============ SIDEBAR (left) ============ -->
     <style>
     html, body { overflow-x: clip; }  /* cegah scrollbar horizontal di level halaman */
+    /* Transisi halaman: konten utama fade-in halus setiap navigasi */
+    @keyframes mv-page-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    main { animation: mv-page-in .2s ease-out; }
+    @media (prefers-reduced-motion: reduce) { main { animation: none; } }
+
+    /* Skeleton loading (shimmer) */
+    .mv-skeleton { padding: 1rem; }
+    .mv-sk-row {
+        height: 2.5rem; border-radius: .375rem; margin-bottom: .5rem;
+        background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 37%, #e2e8f0 63%);
+        background-size: 400% 100%;
+        animation: mv-shimmer 1.2s linear infinite;
+    }
+    .mv-sk-row:last-child { margin-bottom: 0; }
+    @keyframes mv-shimmer { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
+    @media (prefers-reduced-motion: reduce) { .mv-sk-row { animation: none; background: #e2e8f0; } }
+
+    /* Search expandable: collapse = ikon di tengah (bg putih, border tipis);
+       expand = ikon hilang, hanya placeholder "Search..." */
+    .mv-search-wrap { position: relative; display: inline-flex; }
+    .mv-search-wrap .mv-ico {
+        position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+        pointer-events: none; color: #64748b; opacity: 1; transition: opacity .15s ease;
+    }
+    .mv-search-wrap.mv-open .mv-ico { opacity: 0; }
+    input.mv-search {
+        height: 2.5rem; width: 2.5rem; border-radius: .375rem;
+        border: 1px solid #e2e8f0; background: #ffffff; cursor: pointer;
+        padding: 0; font-size: .875rem; color: #0f172a; text-align: center;
+        transition: width .2s ease, padding .2s ease, border-color .2s ease;
+    }
+    input.mv-search.mv-open, input.mv-search:focus {
+        width: 13rem; padding: 0 .75rem; text-align: left; cursor: text;
+        border-color: #cbd5e1; outline: none;
+    }
+    input.mv-search:focus { border-color: #6366f1; }
+    @media (prefers-reduced-motion: reduce) { input.mv-search { transition: none; } }
     #hcms-tooltip {
         position: fixed; transform: translateY(-50%); z-index: 100;
         background: #1e1b4b; color: #fff; padding: .3rem .6rem; border-radius: .375rem;
@@ -198,7 +235,8 @@ $isCollectionArea = $currentPath === '/admin/collections'
             window.addEventListener('scroll', function () { if (tip) tip.classList.remove('show'); }, true);
             try { apply(localStorage.getItem('hcms_sidebar') === 'collapsed'); } catch (e) {}
         })();
-        </script>
+        
+</script>
 
         <main class="p-4 sm:px-8 sm:py-6 flex-1">
         <div class="w-full">

@@ -7,10 +7,16 @@
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="min-h-screen bg-slate-100">
-<div class="grid min-h-screen lg:grid-cols-2">
+<!-- Navbar mobile: hanya logo + nama -->
+<div class="lg:hidden flex items-center gap-3 px-6 py-4 bg-white border-b border-slate-200">
+    <span class="h-9 w-9 rounded-md bg-indigo-600 inline-flex items-center justify-center text-lg">⚡</span>
+    <span class="text-base font-bold text-slate-900">Mini<span class="text-orange-500">volt</span> CMS</span>
+</div>
+
+<div class="grid lg:min-h-screen lg:grid-cols-2">
 
     <!-- ============ KIRI: apa ini ============ -->
-    <div id="login-left" class="relative overflow-hidden bg-gradient-to-br from-slate-950 via-indigo-950 to-indigo-700 text-white px-8 sm:px-14 py-12 flex flex-col justify-center">
+    <div id="login-left" class="relative overflow-hidden hidden lg:flex flex-col justify-center bg-gradient-to-br from-slate-950 via-indigo-950 to-indigo-700 text-white px-8 sm:px-14 py-12">
         <div class="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-orange-500/20 blur-2xl"></div>
         <div class="pointer-events-none absolute bottom-0 left-0 h-40 w-40 rounded-tl-full bg-orange-500/10"></div>
         <div id="login-spotlight" class="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 ease-out"
@@ -55,7 +61,7 @@
     </div>
 
     <!-- ============ KANAN: form login ============ -->
-    <div class="flex items-center justify-center px-6 sm:px-12 py-12 bg-slate-100">
+    <div class="flex items-center justify-center px-6 sm:px-12 py-10 lg:py-12 bg-slate-100">
         <div class="w-full max-w-md bg-white rounded-xl border border-slate-200 shadow-sm p-8">
             <h2 class="text-2xl font-bold text-slate-900">Sign In</h2>
             <p class="mt-1 text-sm text-slate-500 mb-8">Sign in to manage your content.</p>

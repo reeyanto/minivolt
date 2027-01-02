@@ -22,16 +22,17 @@ $sortLink = function (string $key, string $label) use ($qs, $sort, $dir): string
         <h1 class="text-xl font-bold"><?= htmlspecialchars($collection['name']) ?></h1>
         <code class="text-xs text-slate-500">/api/v1/<?= htmlspecialchars($collection['slug']) ?></code>
     </div>
+    <?php if (!empty($entries)): ?>
     <div class="flex items-center gap-3 shrink-0">
-        <input id="entry-search" type="text" value="<?= htmlspecialchars($q) ?>"
-               placeholder="Search entries..." autocomplete="off"
-               class="h-9 w-56 rounded-md border border-slate-300 px-3 text-sm focus:border-indigo-500 focus:ring-indigo-500">
+        <?php $searchValue = $q; require __DIR__ . '/../../partials/table-search.php'; ?>
         <a href="/admin/collections/<?= $collection['id'] ?>/entries/create"
            class="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500">+ New Entry</a>
     </div>
+    <?php endif; ?>
 </div>
 
-<div class="bg-white rounded-lg border border-slate-200 overflow-x-auto">
+<?php if (!empty($entries)): ?>
+<div data-mv-table-wrap class="bg-white rounded-lg border border-slate-200 overflow-x-auto">
     <table class="min-w-full text-sm">
         <thead class="bg-slate-200/80 text-left">
             <tr>
@@ -68,14 +69,10 @@ $sortLink = function (string $key, string $label) use ($qs, $sort, $dir): string
                 </td>
             </tr>
             <?php endforeach; ?>
-            <?php if (empty($entries)): ?>
-            <tr><td colspan="<?= count($fields) + 3 ?>" class="px-4 py-10 text-center text-slate-400"><?= $q !== '' ? 'No entries match your search.' : 'No entries yet.' ?></td></tr>
-            <?php endif; ?>
         </tbody>
     </table>
 </div>
 
-<?php if ($total > 0): ?>
 <div class="flex items-center justify-between mt-3 text-sm text-slate-500">
     <span>Showing <?= ($page - 1) * $perPage + 1 ?>&ndash;<?= min($total, $page * $perPage) ?> of <?= $total ?> entries</span>
     <div class="flex items-center gap-1">
@@ -105,30 +102,27 @@ $sortLink = function (string $key, string $label) use ($qs, $sort, $dir): string
         <?php endif; ?>
     </div>
 </div>
+<?php else: ?>
+<div class="bg-white rounded-lg border border-slate-200">
+    <?php
+    if ($q !== '') {
+        $esIcon = 'magnifying-glass';
+        $esTitle = 'No entries match your search';
+        $esDescription = 'Try a different keyword, or clear the search to see all entries.';
+        $esCtaHref = '/admin/collections/' . $collection['id'] . '/entries';
+        $esCtaLabel = 'Clear search';
+    } else {
+        $esIcon = 'document-text';
+        $esTitle = 'No entries yet';
+        $esDescription = 'Entries you create here are instantly available through the REST API.';
+        $esCtaHref = '/admin/collections/' . $collection['id'] . '/entries/create';
+        $esCtaLabel = '+ New Entry';
+    }
+    require __DIR__ . '/../../partials/empty-state.php';
+    ?>
+</div>
 <?php endif; ?>
 
-<script>
-(function () {
-    var input = document.getElementById('entry-search');
-    if (!input) return;
-    var timer = null;
-    input.addEventListener('input', function () {
-        clearTimeout(timer);
-        timer = setTimeout(function () {
-            var url = new URL(location.href);
-            if (input.value === '') url.searchParams.delete('q'); else url.searchParams.set('q', input.value);
-            url.searchParams.delete('page');
-            try { sessionStorage.setItem('mv_entry_search_caret', String(input.selectionStart)); } catch (e) {}
-            location.href = url.toString();
-        }, 400);
-    });
-    var caret = null;
-    try { caret = sessionStorage.getItem('mv_entry_search_caret'); } catch (e) {}
-    if (caret !== null) {
-        try { sessionStorage.removeItem('mv_entry_search_caret'); } catch (e) {}
-        input.focus();
-        input.setSelectionRange(parseInt(caret, 10) || 0, parseInt(caret, 10) || 0);
-    }
-})();
-</script>
+<?php require __DIR__ . '/../../partials/table-skeleton.php'; ?>
+
 <?php require __DIR__ . '/../../partials/footer.php'; ?>

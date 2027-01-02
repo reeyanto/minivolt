@@ -8,8 +8,28 @@ use MiniMvc\Cores\Controller;
 use MiniMvc\Cores\Request;
 
 class RoleController extends Controller {
-    public function index() {
-        $roles = Role::orderBy('id')->get();
+    public function index(Request $request) {
+        $q = trim((string) $request->input('q', ''));
+        $sort = (string) $request->input('sort', 'id');
+        $dir = strtolower((string) $request->input('dir', 'asc')) === 'desc' ? 'DESC' : 'ASC';
+        $perPage = max(1, min(100, (int) $request->input('per_page', 10)));
+        $page = max(1, (int) $request->input('page', 1));
+
+        $query = Role::query();
+        if ($q !== '') {
+            $needle = '%' . mb_strtolower($q) . '%';
+            $query->whereRaw('(LOWER(CAST(id AS CHAR)) LIKE ? OR LOWER(name) LIKE ? OR LOWER(slug) LIKE ?)', [$needle, $needle, $needle]);
+        }
+
+        $whitelist = ['id', 'name', 'slug', 'is_admin', 'created_at'];
+        if (!in_array($sort, $whitelist, true)) $sort = 'id';
+
+        $total = $query->count();
+        $totalPages = max(1, (int) ceil($total / $perPage));
+        $page = min($page, $totalPages);
+
+        $roles = $query->orderBy($sort, $dir)->limit($perPage)->offset(($page - 1) * $perPage)->get();
+
         foreach ($roles as &$role) {
             $role['users_count'] = \App\Models\User::where('role_id', '=', $role['id'])->count();
             $role['collections_count'] = count(Role::collectionIdsFor((int) $role['id']));
@@ -18,6 +38,9 @@ class RoleController extends Controller {
 
         $this->view('admin/roles/index', [
             'roles' => $roles,
+            'q' => $q, 'sort' => $sort, 'dir' => strtolower($dir),
+            'page' => $page, 'perPage' => $perPage,
+            'total' => $total, 'totalPages' => $totalPages,
         ]);
     }
 

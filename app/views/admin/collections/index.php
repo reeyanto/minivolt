@@ -4,13 +4,14 @@
         <h1 class="text-xl font-bold">Collections</h1>
         <p class="text-sm text-slate-500 mt-0.5">Define content types, manage their fields, rows, and API endpoints.</p>
     </div>
-    <?php if (!empty($canManage)): ?>
+    <?php if (!empty($canManage) && !empty($collections)): ?>
     <a href="/admin/collections/create"
        class="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500">+ New Collection</a>
     <?php endif; ?>
 </div>
 
-<div class="bg-white rounded-lg border border-slate-200 overflow-hidden">
+<?php if (!empty($collections)): ?>
+<div class="bg-white rounded-lg border border-slate-200 overflow-x-auto">
     <table class="min-w-full text-sm">
         <thead class="bg-slate-50 text-left">
             <tr>
@@ -39,10 +40,19 @@
                 </td>
             </tr>
             <?php endforeach; ?>
-            <?php if (empty($collections)): ?>
-            <tr><td colspan="5" class="px-4 py-10 text-center text-slate-400">No collections yet. Create one first.</td></tr>
-            <?php endif; ?>
         </tbody>
     </table>
 </div>
+<?php else: ?>
+<div class="bg-white rounded-lg border border-slate-200">
+    <?php
+    $esIcon = 'square-2-stack';
+    $esTitle = 'No collections yet';
+    $esDescription = 'Collections are plug-and-play — create your first one, drag the fields you need, and it is instantly available as a REST endpoint.';
+    $esCtaHref = '/admin/collections/create';
+    $esCtaLabel = '+ New Collection';
+    require __DIR__ . '/../../partials/empty-state.php';
+    ?>
+</div>
+<?php endif; ?>
 <?php require __DIR__ . '/../../partials/footer.php'; ?>

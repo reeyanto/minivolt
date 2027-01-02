@@ -140,5 +140,84 @@ if (!empty($_SESSION['_flash']['error']))   { $toasts[] = ['type' => 'error',   
     window.hcmsToast = hcmsToast;
 })();
 </script>
+<script>
+/* ===== Tabel: search expandable + debounce + skeleton + sort/pager skeleton ===== */
+(function () {
+    var skel = document.getElementById('mv-skeleton');
+    var wrap = document.querySelector('[data-mv-table-wrap]');
+
+    function showSkeleton() {
+        if (wrap) wrap.classList.add('hidden');
+        if (skel) skel.classList.remove('hidden');
+    }
+
+    // klik di luar search yang kosong -> collapse
+    document.addEventListener('click', function (e) {
+        if (!e.target.closest('input.mv-search')) {
+            document.querySelectorAll('input.mv-search').forEach(function (i2) {
+                if (i2.value === '') i2.classList.remove('mv-open');
+            });
+        }
+    });
+
+    // klik header sortir & link paginasi
+    document.addEventListener('click', function (e) {
+        var a = e.target.closest('a');
+        if (!a || !skel) return;
+        var href = a.getAttribute('href') || '';
+        if (href.indexOf('sort=') !== -1 || href.indexOf('page=') !== -1) {
+            e.preventDefault();
+            showSkeleton();
+            setTimeout(function () { location.href = href; }, 60);
+        }
+    });
+
+    // search expandable + debounce
+    document.querySelectorAll('input.mv-search').forEach(function (input) {
+        var param = input.dataset.param || 'q';
+        var timer = null;
+        var caretKey = 'mv_search_caret_' + param + '_' + location.pathname;
+        var wrapEl = input.closest('.mv-search-wrap');
+
+        function expand() {
+            input.classList.add('mv-open');
+            if (wrapEl) wrapEl.classList.add('mv-open');
+            input.placeholder = 'Search...';
+        }
+        function collapse() {
+            input.classList.remove('mv-open');
+            if (wrapEl) wrapEl.classList.remove('mv-open');
+            input.placeholder = '';
+        }
+        if (input.value !== '') { expand(); }
+
+        input.addEventListener('focus', expand);
+        input.addEventListener('click', expand);
+        input.addEventListener('blur', function () { if (input.value === '') collapse(); });
+
+        input.addEventListener('input', function () {
+            clearTimeout(timer);
+            expand();
+            timer = setTimeout(function () {
+                var url = new URL(location.href);
+                if (input.value === '') url.searchParams.delete(param); else url.searchParams.set(param, input.value);
+                url.searchParams.delete('page');
+                try { sessionStorage.setItem(caretKey, String(input.selectionStart)); } catch (e) {}
+                showSkeleton();
+                setTimeout(function () { location.href = url.toString(); }, 80);
+            }, 400);
+        });
+
+        // pulihkan caret setelah reload hasil
+        var caret = null;
+        try { caret = sessionStorage.getItem(caretKey); } catch (e) {}
+        if (caret !== null && input.value !== '') {
+            try { sessionStorage.removeItem(caretKey); } catch (e) {}
+            input.focus();
+            input.setSelectionRange(parseInt(caret, 10) || 0, parseInt(caret, 10) || 0);
+        }
+    });
+})();
+</script>
 </body>
 </html>

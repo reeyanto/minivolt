@@ -9,10 +9,33 @@ use MiniMvc\Cores\Request;
 use MiniMvc\Cores\Database;
 
 class UserController extends Controller {
-    public function index() {
-        $users = User::orderBy('id')->get();
+    public function index(Request $request) {
+        $q = trim((string) $request->input('q', ''));
+        $sort = (string) $request->input('sort', 'id');
+        $dir = strtolower((string) $request->input('dir', 'asc')) === 'desc' ? 'DESC' : 'ASC';
+        $perPage = max(1, min(100, (int) $request->input('per_page', 10)));
+        $page = max(1, (int) $request->input('page', 1));
+
+        $query = User::query();
+        if ($q !== '') {
+            $needle = '%' . mb_strtolower($q) . '%';
+            $query->whereRaw('(LOWER(CAST(id AS CHAR)) LIKE ? OR LOWER(name) LIKE ? OR LOWER(email) LIKE ?)', [$needle, $needle, $needle]);
+        }
+
+        $whitelist = ['id', 'name', 'email', 'role_id', 'created_at'];
+        if (!in_array($sort, $whitelist, true)) $sort = 'id';
+
+        $total = $query->count();
+        $totalPages = max(1, (int) ceil($total / $perPage));
+        $page = min($page, $totalPages);
+
+        $users = $query->orderBy($sort, $dir)->limit($perPage)->offset(($page - 1) * $perPage)->get();
+
+        // role name per halaman (1 query untuk semua role)
+        $roleMap = [];
+        foreach (Role::all() as $r) $roleMap[(int) $r['id']] = $r;
         foreach ($users as &$u) {
-            $role = Role::find($u['role_id']);
+            $role = $roleMap[(int) $u['role_id']] ?? null;
             $u['role_name'] = $role['name'] ?? '-';
             $u['is_admin'] = $role !== null && (int) $role['is_admin'] === 1;
         }
@@ -21,6 +44,9 @@ class UserController extends Controller {
         $this->view('admin/users/index', [
             'users' => $users,
             'currentUserId' => (int) ($_SESSION['hcms_user_id'] ?? 0),
+            'q' => $q, 'sort' => $sort, 'dir' => strtolower($dir),
+            'page' => $page, 'perPage' => $perPage,
+            'total' => $total, 'totalPages' => $totalPages,
         ]);
     }
 
