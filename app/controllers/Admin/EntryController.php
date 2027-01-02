@@ -72,29 +72,7 @@ class EntryController extends Controller {
         $perPage = max(1, min(100, (int) $request->input('per_page', 10)));
         $page = max(1, (int) $request->input('page', 1));
 
-        $query = Entry::where('collection_id', '=', (int) $collectionId);
-
-        // Pencarian: cocokkan id atau salah satu field data (LIKE, case-insensitive
-        // via LOWER() — kolom hasil JSON_EXTRACT memakai collation case-sensitive)
-        if ($q !== '') {
-            $needle = '%' . mb_strtolower($q) . '%';
-            $parts = ['LOWER(CAST(id AS CHAR)) LIKE ?'];
-            $bind = [$needle];
-            foreach ($fields as $f) {
-                $parts[] = "LOWER(JSON_UNQUOTE(JSON_EXTRACT(data, '$.{$f['name']}'))) LIKE ?";
-                $bind[] = $needle;
-            }
-            $query->whereRaw('(' . implode(' OR ', $parts) . ')', $bind);
-        }
-
-        // Sortir: whitelist kolom (id/published + nama field)
-        $fieldNames = array_column($fields, 'name');
-        if ($sort !== 'id' && $sort !== 'published' && !in_array($sort, $fieldNames, true)) {
-            $sort = 'id';
-        }
-        $orderCol = in_array($sort, ['id', 'published'], true)
-            ? $sort
-            : "JSON_UNQUOTE(JSON_EXTRACT(data, '$.{$sort}'))";
+        $query = $this->entryQuery((int) $collectionId, $fields, $q, $sort);
 
         $total = $query->count();
 
@@ -102,7 +80,7 @@ class EntryController extends Controller {
         $page = min($page, $totalPages);
 
         $entries = [];
-        foreach ($query->orderBy($orderCol, $dir)->limit($perPage)->offset(($page - 1) * $perPage)->get() as $row) {
+        foreach ($query->limit($perPage)->offset(($page - 1) * $perPage)->get() as $row) {
             $row['data_decoded'] = Entry::decodeData($row['data']);
             $entries[] = $row;
         }
@@ -119,6 +97,37 @@ class EntryController extends Controller {
             'total' => $total,
             'totalPages' => $totalPages,
         ]);
+    }
+
+    /**
+     * Query entri + pencarian & sortir.
+     * Pencarian: cocokkan id atau salah satu field data (LIKE, case-insensitive
+     * via LOWER() — kolom hasil JSON_EXTRACT memakai collation case-sensitive).
+     * Sortir: whitelist kolom (id/published + nama field).
+     */
+    private function entryQuery(int $collectionId, array $fields, string $q, string $sort) {
+        $query = Entry::where('collection_id', '=', $collectionId);
+
+        if ($q !== '') {
+            $needle = '%' . mb_strtolower($q) . '%';
+            $parts = ['LOWER(CAST(id AS CHAR)) LIKE ?'];
+            $bind = [$needle];
+            foreach ($fields as $f) {
+                $parts[] = "LOWER(JSON_UNQUOTE(JSON_EXTRACT(data, '$.{$f['name']}'))) LIKE ?";
+                $bind[] = $needle;
+            }
+            $query->whereRaw('(' . implode(' OR ', $parts) . ')', $bind);
+        }
+
+        $fieldNames = array_column($fields, 'name');
+        if ($sort !== 'id' && $sort !== 'published' && !in_array($sort, $fieldNames, true)) {
+            $sort = 'id';
+        }
+        $orderCol = in_array($sort, ['id', 'published'], true)
+            ? $sort
+            : "JSON_UNQUOTE(JSON_EXTRACT(data, '$.{$sort}'))";
+
+        return $query->orderBy($orderCol);
     }
 
     public function create($collectionId) {

@@ -74,7 +74,7 @@ class CollectionController extends Controller {
         $slice = $query->limit($perPage)->offset(($page - 1) * $perPage)->get();
 
         $this->json([
-            'data' => $this->presentEntries($slice, $fields, (string) $request->input('include', '')),
+            'data' => \App\Support\EntryPresenter::presentAll($slice, $fields, (string) $request->input('include', '')),
             'meta' => [
                 'id' => (int) $collection['id'],
                 'collection' => $collection['slug'],
@@ -91,7 +91,7 @@ class CollectionController extends Controller {
         if (!$entry) $this->json(['error' => 'Entry not found.'], 404);
         $fields = Field::forCollection((int) $entry['collection_id']);
         $this->json([
-            'data' => $this->presentEntries([$entry], $fields, (string) $request->input('include', ''))[0],
+            'data' => \App\Support\EntryPresenter::presentAll([$entry], $fields, (string) $request->input('include', ''))[0],
             'meta' => [
                 'id' => (int) $entry['collection_id'],
                 'collection' => $slug,
@@ -164,64 +164,6 @@ class CollectionController extends Controller {
             'apiKey' => $config['api_key'],
             'collections' => $collections,
         ]);
-    }
-
-    /**
-     * Present entries + resolusi relasi opsional via ?include=<field1,field2>.
-     * Field relasi keluar sebagai <field>_id (berisi id target). Tanpa include:
-     * JSON ringan. Dengan include: ditambah <field> berisi {id, ...field target}
-     * (tanpa timestamp) agar informatif tapi tetap ringan.
-     */
-    private function presentEntries(array $entries, array $fields, string $includeParam): array {
-        $requested = array_filter(array_map('trim', explode(',', $includeParam)));
-
-        // field relasi yang valid: [nama_field => slug_collection_target]
-        $relations = [];
-        foreach ($fields as $f) {
-            if ($f['type'] === 'collection') {
-                $relations[$f['name']] = (Field::decodeOptions($f['options']))[0] ?? '';
-            }
-        }
-        $valid = array_values(array_intersect($requested, array_keys($relations)));
-
-        // preload target sekali per (slug, id)
-        $cache = [];
-        $resolve = function (string $slug, $targetId) use (&$cache) {
-            if ($targetId === null || $targetId === '') return null;
-            $key = $slug . ':' . $targetId;
-            if (!array_key_exists($key, $cache)) {
-                $collection = Collection::findBySlug($slug);
-                $target = $collection ? Entry::where('collection_id', '=', $collection['id'])
-                    ->where('id', '=', $targetId)
-                    ->first() : null;
-                if (!$target) { $cache[$key] = null; }
-                else {
-                    $row = ['id' => (int) $target['id']];
-                    foreach (Entry::decodeData($target['data']) as $k => $v) $row[$k] = $v;
-                    $cache[$key] = $row;
-                }
-            }
-            return $cache[$key];
-        };
-
-        $out = [];
-        foreach ($entries as $entry) {
-            $row = Entry::present($entry);
-            $renamed = [];
-            foreach ($row as $key => $value) {
-                if (array_key_exists($key, $relations)) {
-                    // field relasi → <field>_id; dengan include → <field> berisi objek target
-                    $renamed[$key . '_id'] = $value;
-                    if (in_array($key, $valid, true)) {
-                        $renamed[$key] = $resolve($relations[$key], $value);
-                    }
-                } else {
-                    $renamed[$key] = $value;
-                }
-            }
-            $out[] = $renamed;
-        }
-        return $out;
     }
 
     private function findEntry($slug, $id): ?array {

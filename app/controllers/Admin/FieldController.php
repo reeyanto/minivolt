@@ -39,45 +39,11 @@ class FieldController extends Controller {
         $fieldErrors = [];
 
         foreach ($incoming as $row) {
-            $label = trim((string) ($row['label'] ?? ''));
-            $name = strtolower(preg_replace('/[^A-Za-z0-9]+/', '_', (string) ($row['name'] ?? $label)));
-            $name = trim($name, '_');
-            $type = (string) ($row['type'] ?? '');
-            $required = !empty($row['required']);
-            $options = array_values(array_filter(array_map('trim', (array) ($row['options'] ?? [])), fn ($o) => $o !== ''));
-
-            $errors = [];
-            if ($label === '') $errors[] = "Label is required.";
-            if ($name === '') $errors[] = "Field name is required.";
-            if (!in_array($type, $this->types, true)) $errors[] = "Unknown type '$type'.";
-            if (isset($seen[$name])) $errors[] = "Duplicate field name '$name'.";
-            if (in_array($type, ['radio', 'select'], true) && count($options) < 2) {
-                $errors[] = "Needs at least 2 options.";
-            }
-            // fileupload: options = ekstensi yang diizinkan (minimal 1)
-            if ($type === 'fileupload' && count($options) < 1) {
-                $errors[] = "Requires at least 1 allowed extension (e.g. pdf, jpg).";
-            }
-            // collection: options = slug collection target (harus ada)
-            if ($type === 'collection') {
-                if (count($options) !== 1) {
-                    $errors[] = "Requires exactly 1 target collection slug.";
-                } elseif (!Collection::where('slug', '=', $options[0])->first()) {
-                    $errors[] = "Target collection '{$options[0]}' does not exist.";
-                }
-            }
-
+            [$cleanField, $errors] = $this->normalizeField($row, $seen);
             if ($errors) $fieldErrors[(string) $order] = $errors;
-
-            $seen[$name] = true;
-            $clean[] = [
-                'label' => $label,
-                'name' => $name,
-                'type' => $type,
-                'options' => in_array($type, ['radio', 'select', 'fileupload', 'collection'], true) ? json_encode($options, JSON_UNESCAPED_UNICODE) : null,
-                'required' => $required ? 1 : 0,
-                'sort_order' => $order++,
-            ];
+            $seen[$cleanField['name']] = true;
+            $cleanField['sort_order'] = $order++;
+            $clean[] = $cleanField;
         }
 
         if ($fieldErrors) $this->json(['field_errors' => $fieldErrors], 422);
@@ -91,5 +57,47 @@ class FieldController extends Controller {
             'message' => count($clean) . ' fields saved.',
             'fields' => Field::forCollection((int) $collectionId),
         ]);
+    }
+
+    /**
+     * Normalisasi + validasi satu field dari payload builder.
+     * @return array{0: array, 1: array} [baris bersih (tanpa sort_order), daftar error]
+     */
+    private function normalizeField(array $row, array $seen): array {
+        $label = trim((string) ($row['label'] ?? ''));
+        $name = strtolower(preg_replace('/[^A-Za-z0-9]+/', '_', (string) ($row['name'] ?? $label)));
+        $name = trim($name, '_');
+        $type = (string) ($row['type'] ?? '');
+        $required = !empty($row['required']);
+        $options = array_values(array_filter(array_map('trim', (array) ($row['options'] ?? [])), fn ($o) => $o !== ''));
+
+        $errors = [];
+        if ($label === '') $errors[] = "Label is required.";
+        if ($name === '') $errors[] = "Field name is required.";
+        if (!in_array($type, $this->types, true)) $errors[] = "Unknown type '$type'.";
+        if (isset($seen[$name])) $errors[] = "Duplicate field name '$name'.";
+        if (in_array($type, ['radio', 'select'], true) && count($options) < 2) {
+            $errors[] = "Needs at least 2 options.";
+        }
+        // fileupload: options = ekstensi yang diizinkan (minimal 1)
+        if ($type === 'fileupload' && count($options) < 1) {
+            $errors[] = "Requires at least 1 allowed extension (e.g. pdf, jpg).";
+        }
+        // collection: options = slug collection target (harus ada)
+        if ($type === 'collection') {
+            if (count($options) !== 1) {
+                $errors[] = "Requires exactly 1 target collection slug.";
+            } elseif (!Collection::findBySlug($options[0])) {
+                $errors[] = "Target collection '{$options[0]}' does not exist.";
+            }
+        }
+
+        return [[
+            'label' => $label,
+            'name' => $name,
+            'type' => $type,
+            'options' => in_array($type, ['radio', 'select', 'fileupload', 'collection'], true) ? json_encode($options, JSON_UNESCAPED_UNICODE) : null,
+            'required' => $required ? 1 : 0,
+        ], $errors];
     }
 }
