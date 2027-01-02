@@ -87,7 +87,7 @@
                             <div class="grid grid-cols-2 gap-2 mb-2">
                                 <input class="f-label w-full h-9 rounded border border-slate-300 px-2 text-sm" placeholder="Label" autocomplete="off"
                                        value="<?= htmlspecialchars($f['label']) ?>">
-                                <input class="f-name w-full h-9 rounded border border-slate-300 px-2 font-mono text-xs" placeholder="name_field" autocomplete="off"
+                                <input class="f-name w-full h-9 rounded border border-slate-300 px-2 font-mono text-xs" placeholder="field_name" autocomplete="off"
                                        value="<?= htmlspecialchars($f['name']) ?>">
                             </div>
                             <div class="flex flex-wrap items-center gap-3 text-xs">

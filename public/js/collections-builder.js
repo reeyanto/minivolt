@@ -25,7 +25,7 @@
         div.innerHTML = `
             <div class="grid grid-cols-2 gap-2 mb-2">
                 <input class="f-label w-full h-9 rounded border border-slate-300 px-2 text-sm" placeholder="Label" autocomplete="off" value="${data.label || ''}">
-                <input class="f-name w-full h-9 rounded border border-slate-300 px-2 font-mono text-xs" placeholder="name_field" autocomplete="off" value="${data.name || ''}">
+                <input class="f-name w-full h-9 rounded border border-slate-300 px-2 font-mono text-xs" placeholder="field_name" autocomplete="off" value="${data.name || ''}">
             </div>
             <div class="flex flex-wrap items-center gap-3 text-xs">
                 <span class="type-badge font-mono bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded">${TYPE_LABEL[type] || type}</span>
