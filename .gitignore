@@ -12,3 +12,6 @@ composer.lock
 
 # Dev tools (smoke tests & probe)
 /scripts/
+
+# Editor
+/.vscode/
