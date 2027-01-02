@@ -47,6 +47,7 @@ $sortLink = function (string $key, string $label) use ($qs, $sort, $dir): string
         <tbody class="divide-y divide-slate-100">
             <?php foreach ($users as $u): ?>
             <tr class="hover:bg-slate-50">
+                <td class="px-2 py-3 font-mono text-xs whitespace-nowrap"><?= $u['id'] ?></td>
                 <td class="px-4 py-3 font-medium">
                     <?= htmlspecialchars($u['name']) ?>
                     <?php if ($u['id'] === $currentUserId): ?><span class="ml-2 text-xs text-orange-500 font-semibold">(you)</span><?php endif; ?>
