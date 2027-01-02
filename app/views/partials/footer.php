@@ -56,9 +56,9 @@ if (!empty($_SESSION['_flash']['error']))   { $toasts[] = ['type' => 'error',   
         </div>
     </div>
 </div>
-<div id="hcms-toasts" aria-live="polite">
+<div id="mv-toasts" aria-live="polite">
 <?php foreach ($toasts as $t): ?>
-    <div class="hcms-toast <?= $t['type'] ?>" data-autohide="1"><span class="dot"></span><span><?= htmlspecialchars($t['msg']) ?></span></div>
+    <div class="mv-toast <?= $t['type'] ?>" data-autohide="1"><span class="dot"></span><span><?= htmlspecialchars($t['msg']) ?></span></div>
 <?php endforeach; ?>
 </div>
 <script src="/js/admin.js"></script>

@@ -10,7 +10,7 @@ class HomeController extends Controller {
      */
     public function index() {
         if (session_status() === PHP_SESSION_NONE) session_start();
-        header('Location: ' . (empty($_SESSION['hcms_admin']) ? '/admin/login' : '/admin/collections'));
+        header('Location: ' . (empty($_SESSION['mv_admin']) ? '/admin/login' : '/admin/collections'));
         exit;
     }
 }

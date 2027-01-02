@@ -6,7 +6,7 @@
 if (session_status() === PHP_SESSION_NONE) session_start();
 require_once __DIR__ . '/../../support/icons.php';
 
-$userId = (int) ($_SESSION['hcms_user_id'] ?? 0);
+$userId = (int) ($_SESSION['mv_user_id'] ?? 0);
 $isAdmin = $userId !== 0 && App\Models\User::isAdminUser($userId);
 $accessibleCollections = $userId !== 0 ? App\Models\User::accessibleCollectionsFor($userId) : [];
 $currentUser = $userId !== 0 ? App\Models\User::find($userId) : null;
@@ -74,33 +74,33 @@ $isCollectionArea = $currentPath === '/admin/collections'
     }
     input.mv-search:focus { border-color: #6366f1; }
     @media (prefers-reduced-motion: reduce) { input.mv-search { transition: none; } }
-    #hcms-tooltip {
+    #mv-tooltip {
         position: fixed; transform: translateY(-50%); z-index: 100;
         background: #1e1b4b; color: #fff; padding: .3rem .6rem; border-radius: .375rem;
         font-size: 12px; font-weight: 500; white-space: nowrap; pointer-events: none;
         opacity: 0; transition: opacity .15s ease; box-shadow: 0 4px 12px rgb(0 0 0 / .25);
     }
-    #hcms-tooltip.show { opacity: 1; }
-    #hcms-toasts {
+    #mv-tooltip.show { opacity: 1; }
+    #mv-toasts {
         position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%);
         z-index: 110; display: flex; flex-direction: column; align-items: center; gap: .5rem;
         pointer-events: none; width: max-content; max-width: calc(100vw - 2rem);
     }
-    .hcms-toast {
+    .mv-toast {
         display: flex; align-items: center; gap: .625rem;
         background: rgba(15, 23, 42, .95); color: #fff;
         font-size: .875rem; padding: .625rem 1.25rem; border-radius: 9999px;
         box-shadow: 0 8px 24px rgb(0 0 0 / .35);
         opacity: 0; transform: translateY(24px);
-        animation: hcms-toast-up .3s cubic-bezier(.21,1.02,.73,1) forwards;
+        animation: mv-toast-up .3s cubic-bezier(.21,1.02,.73,1) forwards;
         max-width: 100%;
     }
-    .hcms-toast.leaving { animation: hcms-toast-down .25s ease forwards; }
-    .hcms-toast .dot { width: .5rem; height: .5rem; border-radius: 9999px; flex-shrink: 0; }
-    .hcms-toast.success .dot { background: #34d399; }
-    .hcms-toast.error .dot { background: #fb7185; }
-    @keyframes hcms-toast-up { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
-    @keyframes hcms-toast-down { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(24px); } }
+    .mv-toast.leaving { animation: mv-toast-down .25s ease forwards; }
+    .mv-toast .dot { width: .5rem; height: .5rem; border-radius: 9999px; flex-shrink: 0; }
+    .mv-toast.success .dot { background: #34d399; }
+    .mv-toast.error .dot { background: #fb7185; }
+    @keyframes mv-toast-up { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes mv-toast-down { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(24px); } }
     #sidebar { transition: width .2s ease; overflow-x: hidden; }
     #sidebar.collapsed { width: 4.5rem; }
     #sidebar.collapsed .menu-text, #sidebar.collapsed .menu-group-label, #sidebar.collapsed #brandText { display: none; }
@@ -108,7 +108,7 @@ $isCollectionArea = $currentPath === '/admin/collections'
     #sidebar.collapsed .menu-item { justify-content: center; }
     #sidebar.collapsed .sidebar-empty { display: none; }
 </style>
-<div id="hcms-tooltip" role="tooltip"></div>
+<div id="mv-tooltip" role="tooltip"></div>
 <aside id="sidebar" class="w-64 shrink-0 bg-indigo-950 text-white flex flex-col sticky top-0 h-screen">
         <div class="px-5 h-[72px] flex items-center border-b border-white/10">
             <a href="/admin/collections" class="flex items-center gap-2 font-bold">

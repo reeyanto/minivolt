@@ -9,7 +9,7 @@ namespace App\Middleware;
 class SuperAdmin {
     public function handle(): void {
         if (session_status() === PHP_SESSION_NONE) session_start();
-        $userId = $_SESSION['hcms_user_id'] ?? null;
+        $userId = $_SESSION['mv_user_id'] ?? null;
 
         $ok = $userId !== null && \App\Models\User::isAdminUser((int) $userId);
         if (!$ok) {

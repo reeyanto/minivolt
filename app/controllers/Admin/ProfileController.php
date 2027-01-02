@@ -8,7 +8,7 @@ use MiniMvc\Cores\Request;
 
 class ProfileController extends Controller {
     private function currentUser(): ?array {
-        $id = $_SESSION['hcms_user_id'] ?? null;
+        $id = $_SESSION['mv_user_id'] ?? null;
         return $id ? User::find((int) $id) : null;
     }
 
@@ -66,7 +66,7 @@ class ProfileController extends Controller {
         User::updateRecord($user['id'], $update);
 
         if (session_status() === PHP_SESSION_NONE) session_start();
-        if (isset($update['name'])) $_SESSION['hcms_admin']['name'] = $name;
+        if (isset($update['name'])) $_SESSION['mv_admin']['name'] = $name;
         $request->flash('success', $changePassword ? 'Password updated.' : 'Profile updated.');
 
         $this->redirect('/admin/profile');

@@ -20,7 +20,7 @@ class FieldController extends Controller {
     }
 
     public function sync(Request $request, $collectionId) {
-        $userId = $_SESSION['hcms_user_id'] ?? null;
+        $userId = $_SESSION['mv_user_id'] ?? null;
         $user = $userId ? \App\Models\User::find((int) $userId) : null;
         if (!$user || !\App\Models\User::isAdminUser((int) $userId)) $this->json(['error' => 'Forbidden.'], 403);
 

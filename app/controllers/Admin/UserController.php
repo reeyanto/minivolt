@@ -43,7 +43,7 @@ class UserController extends Controller {
 
         $this->view('admin/users/index', [
             'users' => $users,
-            'currentUserId' => (int) ($_SESSION['hcms_user_id'] ?? 0),
+            'currentUserId' => (int) ($_SESSION['mv_user_id'] ?? 0),
             'q' => $q, 'sort' => $sort, 'dir' => strtolower($dir),
             'page' => $page, 'perPage' => $perPage,
             'total' => $total, 'totalPages' => $totalPages,
@@ -118,7 +118,7 @@ class UserController extends Controller {
     }
 
     public function destroy($id) {
-        if ((int) $id === (int) ($_SESSION['hcms_user_id'] ?? 0)) {
+        if ((int) $id === (int) ($_SESSION['mv_user_id'] ?? 0)) {
             $this->redirect('/admin/users');
         }
         $this->flash('success', 'User deleted.');

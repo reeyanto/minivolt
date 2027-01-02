@@ -10,7 +10,7 @@ use MiniMvc\Cores\Request;
 
 class CollectionController extends Controller {
     public function index() {
-        $userId = $_SESSION['hcms_user_id'] ?? null;
+        $userId = $_SESSION['mv_user_id'] ?? null;
         $user = $userId ? \App\Models\User::find((int) $userId) : null;
         $canManage = $user !== null && \App\Models\User::isAdminUser((int) $userId);
 
@@ -30,7 +30,7 @@ class CollectionController extends Controller {
     }
 
     public function create() {
-        $userId = $_SESSION['hcms_user_id'] ?? null;
+        $userId = $_SESSION['mv_user_id'] ?? null;
         if ($userId === null || !\App\Models\User::isAdminUser((int) $userId)) {
             http_response_code(403);
             header('Content-Type: text/plain');
@@ -45,7 +45,7 @@ class CollectionController extends Controller {
     }
 
     public function store(Request $request) {
-        $userId = $_SESSION['hcms_user_id'] ?? null;
+        $userId = $_SESSION['mv_user_id'] ?? null;
         if ($userId === null || !\App\Models\User::isAdminUser((int) $userId)) {
             http_response_code(403);
             header('Content-Type: text/plain');
@@ -61,7 +61,7 @@ class CollectionController extends Controller {
     }
 
     public function edit($id) {
-        $userId = $_SESSION['hcms_user_id'] ?? null;
+        $userId = $_SESSION['mv_user_id'] ?? null;
         if ($userId === null || !\App\Models\User::isAdminUser((int) $userId)) {
             http_response_code(403);
             header('Content-Type: text/plain');
@@ -80,7 +80,7 @@ class CollectionController extends Controller {
     }
 
     public function update(Request $request, $id) {
-        $userId = $_SESSION['hcms_user_id'] ?? null;
+        $userId = $_SESSION['mv_user_id'] ?? null;
         if ($userId === null || !\App\Models\User::isAdminUser((int) $userId)) {
             http_response_code(403);
             header('Content-Type: text/plain');
@@ -98,7 +98,7 @@ class CollectionController extends Controller {
     }
 
     public function destroy($id) {
-        $userId = $_SESSION['hcms_user_id'] ?? null;
+        $userId = $_SESSION['mv_user_id'] ?? null;
         if ($userId === null || !\App\Models\User::isAdminUser((int) $userId)) {
             http_response_code(403);
             header('Content-Type: text/plain');

@@ -15,14 +15,14 @@ class AuthController extends Controller {
         if (session_status() === PHP_SESSION_NONE) session_start();
         // Redirect hanya bila session valid DAN user-nya masih ada di DB
         // (cookie basi ke user yang sudah terhapus tidak boleh memicu loop login).
-        $existing = !empty($_SESSION['hcms_user_id'])
-            ? User::find((int) $_SESSION['hcms_user_id'])
+        $existing = !empty($_SESSION['mv_user_id'])
+            ? User::find((int) $_SESSION['mv_user_id'])
             : null;
         if ($existing !== null) {
             $this->redirect('/admin/collections');
         }
         // Session basi: bersihkan agar tidak mengganggu halaman lain.
-        if (!empty($_SESSION['hcms_user_id'])) {
+        if (!empty($_SESSION['mv_user_id'])) {
             $_SESSION = [];
             session_regenerate_id(true);
         }
@@ -64,8 +64,8 @@ class AuthController extends Controller {
 
         if (session_status() === PHP_SESSION_NONE) session_start();
         session_regenerate_id(true);
-        $_SESSION['hcms_user_id'] = (int) $user['id'];
-        $_SESSION['hcms_admin'] = ['name' => $user['name'], 'email' => $user['email']];
+        $_SESSION['mv_user_id'] = (int) $user['id'];
+        $_SESSION['mv_admin'] = ['name' => $user['name'], 'email' => $user['email']];
         $this->redirect('/admin/collections');
     }
 

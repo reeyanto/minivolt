@@ -15,14 +15,14 @@
             var btn = document.getElementById('sidebarToggle');
             function apply(collapsed) {
                 sb.classList.toggle('collapsed', collapsed);
-                try { localStorage.setItem('hcms_sidebar', collapsed ? 'collapsed' : 'expanded'); } catch (e) {}
+                try { localStorage.setItem('mv_sidebar', collapsed ? 'collapsed' : 'expanded'); } catch (e) {}
             }
             btn.addEventListener('click', function () {
                 if (tip) tip.classList.remove('show');
                 apply(!sb.classList.contains('collapsed'));
             });
             // Tooltip menu saat collapse (elemen fixed -> tidak menciptakan overflow)
-            var tip = document.getElementById('hcms-tooltip');
+            var tip = document.getElementById('mv-tooltip');
             document.addEventListener('mouseover', function (e) {
                 var item = e.target.closest ? e.target.closest('#sidebar .menu-item') : null;
                 if (!tip) return;
@@ -32,12 +32,12 @@
                     tip.style.left = (r.right + 10) + 'px';
                     tip.style.top = Math.round(r.top + r.height / 2) + 'px';
                     tip.classList.add('show');
-                } else if (!e.target.closest || !e.target.closest('#hcms-tooltip')) {
+                } else if (!e.target.closest || !e.target.closest('#mv-tooltip')) {
                     tip.classList.remove('show');
                 }
             });
             window.addEventListener('scroll', function () { if (tip) tip.classList.remove('show'); }, true);
-            try { apply(localStorage.getItem('hcms_sidebar') === 'collapsed'); } catch (e) {}
+            try { apply(localStorage.getItem('mv_sidebar') === 'collapsed'); } catch (e) {}
         })();
 (function () {
     var modal = document.getElementById('confirm-modal');
@@ -66,7 +66,7 @@
         }, 180);
     }
 
-    window.hcmsConfirm = function (message, opts) {
+    window.mvConfirm = function (message, opts) {
         return new Promise(function (resolve) {
             resolver = resolve;
             open(message, opts);
@@ -85,7 +85,7 @@
         var form = e.target;
         if (form && form.matches && form.matches('form[data-confirm]') && !form.dataset.confirmed) {
             e.preventDefault();
-            hcmsConfirm(form.dataset.confirm).then(function (ok) {
+            mvConfirm(form.dataset.confirm).then(function (ok) {
                 if (ok) {
                     form.dataset.confirmed = '1';
                     form.submit();
@@ -95,10 +95,10 @@
     }, true);
 })();
 (function () {
-    var container = document.getElementById('hcms-toasts');
-    function hcmsToast(message, type) {
+    var container = document.getElementById('mv-toasts');
+    function mvToast(message, type) {
         var el = document.createElement('div');
-        el.className = 'hcms-toast ' + (type || 'success');
+        el.className = 'mv-toast ' + (type || 'success');
         el.innerHTML = '<span class="dot"></span><span></span>';
         el.lastElementChild.textContent = message;
         container.appendChild(el);
@@ -110,8 +110,8 @@
             setTimeout(function () { el.remove(); }, 260);
         }, 3000);
     }
-    container.querySelectorAll('.hcms-toast[data-autohide]').forEach(scheduleHide);
-    window.hcmsToast = hcmsToast;
+    container.querySelectorAll('.mv-toast[data-autohide]').forEach(scheduleHide);
+    window.mvToast = mvToast;
 })();
 /* ===== Tabel: search expandable + debounce + skeleton + sort/pager skeleton ===== */
 (function () {
@@ -194,7 +194,7 @@
 (function () {
     var btn = document.getElementById('copy-curl');
     function copied() {
-        if (window.hcmsToast) window.hcmsToast('cURL command copied to clipboard.', 'success');
+        if (window.mvToast) window.mvToast('cURL command copied to clipboard.', 'success');
     }
     function fallback(text) {
         var ta = document.createElement('textarea');

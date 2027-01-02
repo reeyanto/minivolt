@@ -49,7 +49,7 @@ class EntryController extends Controller {
 
     /** 403 bila user saat ini tidak punya akses ke collection. */
     private function requireAccess($collectionId): void {
-        $userId = $_SESSION['hcms_user_id'] ?? null;
+        $userId = $_SESSION['mv_user_id'] ?? null;
         $user = $userId ? \App\Models\User::find((int) $userId) : null;
         if (!$user || !\App\Models\User::canAccessCollection((int) $userId, (int) $collectionId)) {
             http_response_code(403);
