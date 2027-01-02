@@ -49,31 +49,4 @@
         <?php if (empty($collections)): ?><li class="text-slate-400">No collections yet.</li><?php endif; ?>
     </ul>
 </div>
-<script>
-(function () {
-    var btn = document.getElementById('copy-curl');
-    function copied() {
-        if (window.hcmsToast) window.hcmsToast('cURL command copied to clipboard.', 'success');
-    }
-    function fallback(text) {
-        var ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        ta.remove();
-        copied();
-    }
-    btn.addEventListener('click', function () {
-        var text = document.getElementById('curl-command').textContent.trim();
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(copied, function () { fallback(text); });
-        } else {
-            fallback(text);
-        }
-    });
-})();
-</script>
 <?php require __DIR__ . '/../partials/footer.php'; ?>

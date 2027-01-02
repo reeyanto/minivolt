@@ -192,51 +192,6 @@ $isCollectionArea = $currentPath === '/admin/collections'
                 </div>
             </div>
         </header>
-        <script>
-        (function () {
-            var btn = document.getElementById('userMenuBtn');
-            var panel = document.getElementById('userMenuPanel');
-            btn.addEventListener('click', function (e) {
-                e.stopPropagation();
-                panel.classList.toggle('hidden');
-            });
-            document.addEventListener('click', function () {
-                panel.classList.add('hidden');
-            });
-        })();
-        </script>
-        <script>
-        (function () {
-            var sb = document.getElementById('sidebar');
-            var btn = document.getElementById('sidebarToggle');
-            function apply(collapsed) {
-                sb.classList.toggle('collapsed', collapsed);
-                try { localStorage.setItem('hcms_sidebar', collapsed ? 'collapsed' : 'expanded'); } catch (e) {}
-            }
-            btn.addEventListener('click', function () {
-                if (tip) tip.classList.remove('show');
-                apply(!sb.classList.contains('collapsed'));
-            });
-            // Tooltip menu saat collapse (elemen fixed -> tidak menciptakan overflow)
-            var tip = document.getElementById('hcms-tooltip');
-            document.addEventListener('mouseover', function (e) {
-                var item = e.target.closest ? e.target.closest('#sidebar .menu-item') : null;
-                if (!tip) return;
-                if (item && sb.classList.contains('collapsed') && item.dataset.label) {
-                    var r = item.getBoundingClientRect();
-                    tip.textContent = item.dataset.label;
-                    tip.style.left = (r.right + 10) + 'px';
-                    tip.style.top = Math.round(r.top + r.height / 2) + 'px';
-                    tip.classList.add('show');
-                } else if (!e.target.closest || !e.target.closest('#hcms-tooltip')) {
-                    tip.classList.remove('show');
-                }
-            });
-            window.addEventListener('scroll', function () { if (tip) tip.classList.remove('show'); }, true);
-            try { apply(localStorage.getItem('hcms_sidebar') === 'collapsed'); } catch (e) {}
-        })();
-        
-</script>
 
         <main class="p-4 sm:px-8 sm:py-6 flex-1">
         <div class="w-full">
